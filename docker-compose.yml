@@ -1,0 +1,18 @@
+# Optional: run PostgreSQL in Docker instead of installing it on Windows.
+#   docker compose up -d
+# Then start the backend with the default profile (it points at localhost:5432).
+services:
+  db:
+    image: postgres:16
+    container_name: mashwar-db
+    environment:
+      POSTGRES_DB: mashwar
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - mashwar-data:/var/lib/postgresql/data
+
+volumes:
+  mashwar-data:

@@ -103,6 +103,33 @@ cd ..\backend
 .\mvnw.cmd -DskipTests package   # الناتج: backend/target/mashwar-api-0.1.0.jar
 ```
 
+## النسخة المستضافة (شغالة على لينك عام)
+
+نسخة شغالة على Cloudflare من غير أي تثبيت: **https://mashwar-api.hammadmoaz3.workers.dev**
+
+- الـ Worker بيخدم الفرونت (static assets) والـ API مع بعض على نفس الـ origin.
+- البيانات في قاعدة **Cloudflare D1** (SQLite) بنفس الجداول: `rides` و `drivers`.
+- نفس الـ endpoints ومنطق الأجرة والحالات زي نسخة Spring Boot.
+- التحديث اللحظي بيتم بـ polling كل ثانيتين (بدل SSE) عشان يشتغل على Workers.
+
+الكود في فولدر `worker/`:
+
+```
+worker/
+├─ src/index.js     الـ API كامل (رحلات، سواقين، أجرة، Nominatim، OSRM)
+├─ schema.sql       جداول D1
+└─ wrangler.toml    إعداد النشر + ربط D1 + static assets
+```
+
+النشر (بعد `wrangler login` أو `CLOUDFLARE_API_TOKEN`):
+
+```bash
+cd worker
+npm install
+npx wrangler d1 execute mashwar --remote --file=schema.sql
+npx wrangler deploy
+```
+
 ## هيكل المشروع
 
 ```

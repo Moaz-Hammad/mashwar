@@ -17,3 +17,9 @@ Thumbs.db
 # Local logs and env
 *.log
 .env
+
+# Cloudflare Worker
+worker/node_modules/
+worker/.wrangler/
+worker/src/index.min.js
+worker/chunks/

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { API_BASE } from './api.js'
 import RiderMode from './RiderMode.jsx'
 import DriverMode from './DriverMode.jsx'
 import History from './History.jsx'
@@ -8,14 +9,26 @@ export default function App() {
   const [tick, setTick] = useState(0)
   const [live, setLive] = useState(false)
 
-  // One SSE connection for the whole app: every ride change bumps `tick` and the
-  // screens that depend on it refetch. That is what makes the tracking live.
+  // Live updates by polling: every 2 seconds the screens that depend on `tick`
+  // refetch. Polling works the same against the Spring Boot API and the
+  // Cloudflare Worker (which has no long-lived SSE connections).
   useEffect(() => {
-    const source = new EventSource('/api/stream')
-    source.onopen = () => setLive(true)
-    source.onerror = () => setLive(false)
-    source.addEventListener('ride', () => setTick((value) => value + 1))
-    return () => source.close()
+    let alive = true
+    const ping = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/health`)
+        if (alive) setLive(response.ok)
+      } catch {
+        if (alive) setLive(false)
+      }
+      if (alive) setTick((value) => value + 1)
+    }
+    ping()
+    const id = setInterval(ping, 2000)
+    return () => {
+      alive = false
+      clearInterval(id)
+    }
   }, [])
 
   return (

@@ -1,7 +1,11 @@
 // Small fetch wrapper. Every call goes through /api, which Vite proxies to the
 // Spring Boot server in development and which is served by the same host in prod.
+// The API lives either on the same origin (Vite proxy / Spring Boot) or on the
+// Cloudflare Worker, which the build points at with VITE_API_BASE.
+export const API_BASE = import.meta.env.VITE_API_BASE || '/api'
+
 async function request(path, options = {}) {
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
   })
